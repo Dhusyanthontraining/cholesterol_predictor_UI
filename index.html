@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cholesterol Predictor (MLR)</title>
+
+    <style>
+        body {
+            background: #111;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            width: 380px;
+            background: #1c1c1c;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0px 0px 20px rgba(255, 0, 255, 0.2);
+            color: white;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #e0e0e0;
+        }
+        label {
+            font-size: 15px;
+            margin-top: 10px;
+            display: block;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            border-radius: 6px;
+            border: none;
+            font-size: 15px;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            background: #9b00ff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #b933ff;
+        }
+        #result {
+            margin-top: 20px;
+            font-size: 18px;
+            text-align: center;
+            font-weight: bold;
+            color: #00ffae;
+        }
+        #error {
+            margin-top: 15px;
+            text-align: center;
+            color: #ff4d4d;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>Cholesterol Predictor (MLR)</h2>
+
+    <label>Age</label>
+    <input id="age" type="number" placeholder="Enter age">
+
+    <label>Weight (kg)</label>
+    <input id="weight" type="number" placeholder="Enter weight">
+
+    <label>Daily Walking (km)</label>
+    <input id="walking" type="number" step="0.1" placeholder="Enter walking distance">
+
+    <label>Exercise (hrs/day)</label>
+    <input id="exercise" type="number" step="0.1" placeholder="Enter daily exercise">
+
+    <button onclick="predict()">Predict Cholesterol</button>
+
+    <div id="result"></div>
+    <div id="error"></div>
+</div>
+
+
+<script>
+async function predict() {
+    document.getElementById("result").innerHTML = "";
+    document.getElementById("error").innerHTML = "";
+
+    try {
+        const data = {
+            age: parseFloat(document.getElementById("age").value),
+            weight_kg: parseFloat(document.getElementById("weight").value),
+            daily_walking_km: parseFloat(document.getElementById("walking").value),
+            exercise_hours: parseFloat(document.getElementById("exercise").value)
+        };
+
+        // Basic validation
+        if (Object.values(data).some(v => isNaN(v))) {
+            document.getElementById("error").innerHTML = "Please fill all fields correctly.";
+            return;
+        }
+
+        const response = await fetch(
+            "https://cholesterol-predictor-mlr.onrender.com/predict",
+            {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(data)
+            }
+        );
+
+        const result = await response.json();
+
+        if (result.predicted_cholesterol !== undefined) {
+            document.getElementById("result").innerHTML =
+                "Predicted Cholesterol: " + result.predicted_cholesterol.toFixed(2);
+        } else {
+            document.getElementById("error").innerHTML =
+                "Server error: No prediction returned.";
+        }
+
+    } catch (err) {
+        document.getElementById("error").innerHTML = "Could not reach server.";
+        console.log(err);
+    }
+}
+</script>
+
+</body>
+</html>
